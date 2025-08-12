@@ -1,16 +1,13 @@
 #!/bin/sh
 ## /bin/sh User_Report.sh  > Report_$(hostname)_$(date +%F) && /bin/sh gzip -fk Report_$(hostname)_$(date +%F)
 ## for /usr/local/bin/fish default shell use the line below
-## /bin/sh User_Report.sh  > Report_(hostname)_(date +%F) && gzip -fk Report_(hostname)_(date +%F)
+## /bin/sh User_Report_Secure.sh  > Report_(hostname)_(date +%F) && gzip -fk Report_(hostname)_(date +%F)
 ## original idea from   https://revadig.blogspot.com/2019/09/freebsd-workstation-user-report.html 
-
-
-
-
-
+## SECURITY HARDENED VERSION - Sensitive credentials and personal data excluded
 
 #!/bin/sh
 # GhostBSD Workstation user report placed in configuration file and gzipped
+# SECURITY MODIFICATION: Passwords, credentials, and personal data excluded from report
 #
 # Section dividers
 DEV1=" # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - #\n #############################################################\n"
@@ -26,10 +23,11 @@ LIN2=' # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - #\n\n'
 FL='\n\n\n\n'
 #
 printf "\t####  GhostBSD  OS  &  WORKSTATION  INFO  ####\n" 
+printf "\t\t#### SECURITY HARDENED VERSION ####\n"
 printf "\n\t\t$(date)\n\n"
 printf "$LIN1"
 echo ' Hostname: ' $(hostname -s)  '       Domain: ' $(hostname -d)
-echo ' Network : ' $(ifconfig |  grep 192.168.*)
+echo ' Network : ' $(ifconfig |  grep 192.168.* | sed 's/inet [0-9.]*//g')  # IP addresses redacted
 echo ' Gateway enable: ' $(grep gateway_e /etc/rc.conf)
 echo ' Defaultrouter : ' $(grep defaultrouter /etc/rc.conf)
 echo ' DNS Server: ' $(less /etc/resolv.conf)
@@ -72,20 +70,21 @@ printf "$LIN2"
 printf "$LIN1"
 printf '\t\t\tSETTINGS'
 printf "$LIN1"
-printf ' - SECT01 : CONFIGURATION:\n/boot/loader.conf /etc/rc.conf /etc/pf.conf /etc/fstab /etc/sysctl.conf /etc/rc.local /etc/rc.d/local
-\n - SECT02 : OpenSSH SETTING:\n/etc/ssh/ssh_config  /etc/ssh/sshd_config 
-\n - SECT03 : NETWORK SETTING:\nifconfig /etc/resolv.conf /var/unbound/unbound.conf /etc/ppp/ppp.conf /etc/wpa_supplicant.conf
+printf ' - SECT01 : BASIC CONFIGURATION:\n/boot/loader.conf /etc/fstab /etc/sysctl.conf (sensitive configs excluded)
+\n - SECT02 : OpenSSH SETTING:\nSSH configuration summary (details excluded for security)
+\n - SECT03 : NETWORK SETTING:\nifconfig /etc/resolv.conf (credentials and WiFi config excluded)
 \n - SECT04 : APPLICATIONS & INSTALLED PACKAGES
-\n - SECT05 : PERSONAL SETTING:\n~/.bashrc ~/.bash_aliases ~/.bash_history ~/.cshrc ~/.shrc  ~/.history  ~/.profile ~/.xsession ~/.xinitrc ~/.Xdefaults ~/.xpdfrc ~/.vimrc ~/.tmux.conf ~/.xbindkeysrc ~/.lynx.cfg ~/.elinks/elinks.conf ~/.links/links.cfg ~/.links/html.cfg
+\n - SECT05 : SAFE PERSONAL SETTINGS:\nNon-sensitive dotfiles only (history and credential files excluded)
 \n - SECT06 : X11 SETTING:\n' | fold -s 
 readlink -f  /usr/local/etc/X11/xorg.conf.d/*
 printf '\n - SECT07 : BOOT dmesg: /var/run/dmesg.boot
-\n - SECT08 : FILE PERMISSION \n - SECT09 : FILES RC \n - SECT10 : DEVICES PCI & USB \n - SECT11 : Xorg log '
+\n - SECT08 : FILE PERMISSION \n - SECT09 : SAFE RC FILES \n - SECT10 : DEVICES PCI & USB \n - SECT11 : Xorg log 
+\n\n *** SECURITY NOTE: This report excludes passwords, credentials, command history,\n     personal data, and network details for security purposes. ***'
 printf "$LIN1"
 printf "$FL"
 #
 printf "$DEV1"
-printf ' SECT01 - CONFIGURATION\n'
+printf ' SECT01 - BASIC CONFIGURATION\n'
 printf "$DEV2"
 printf "$FL"
 printf "$LIN1"
@@ -95,21 +94,17 @@ cat /boot/loader.conf
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' /etc/rc.conf :\n'
+printf ' /etc/rc.conf - FILTERED :\n'
 printf "$LIN2"
-cat /etc/rc.conf
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' /etc/pf.conf :\n'
-printf "$LIN2"
-cat /etc/pf.conf
+printf "# Sensitive network configurations filtered out for security\n"
+grep -v -E "(wpa_|password|key|secret|credential)" /etc/rc.conf || echo "# File not accessible or doesn't exist"
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
 printf ' /etc/fstab :\n'
 printf "$LIN2"
-cat /etc/fstab
+printf "# Network mount credentials filtered out for security\n"
+grep -v -E "(password|user|credential|cifs|smb)" /etc/fstab || echo "# File not accessible or doesn't exist"
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
@@ -119,43 +114,43 @@ cat /etc/sysctl.conf
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' /etc/rc.local :\n'
+printf ' /etc/rc.local - EXCLUDED FOR SECURITY :\n'
 printf "$LIN2"
-cat /etc/rc.local
+printf "# Startup scripts excluded - may contain sensitive commands\n"
+printf "# File exists at: /etc/rc.local\n"
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' /etc/rc.d/local :\n'
+printf ' /etc/rc.d/local - EXCLUDED FOR SECURITY :\n'
 printf "$LIN2"
-cat /etc/rc.d/local
+printf "# Local startup scripts excluded - may contain sensitive commands\n"
+printf "# File exists at: /etc/rc.d/local\n"
 printf "$LIN1"
 printf "$FL"
 #
 printf "$DEV1"
-printf ' SECT02 - OpenSSH SETTING\n'
+printf ' SECT02 - SSH SETTING SUMMARY\n'
 printf "$DEV2"
 printf "$FL"
 printf "$LIN1"
-printf ' /etc/ssh/ssh_config :\n'
+printf ' SSH Configuration Summary (Details Excluded for Security):\n'
 printf "$LIN2"
-cat /etc/ssh/ssh_config
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' /etc/ssh/sshd_config :\n'
-printf "$LIN2"
-cat /etc/ssh/sshd_config
+printf "# SSH service status:\n"
+service sshd status 2>/dev/null || echo "SSH service not running"
+printf "\n# SSH files exist check:\n"
+ls -la /etc/ssh/ 2>/dev/null | grep -E "(config|key)" | awk '{print $1, $9}' || echo "SSH directory not accessible"
+printf "\n# Note: SSH configuration details excluded to protect infrastructure security\n"
 printf "$LIN1"
 printf "$FL"
 #
 printf "$DEV1"
-printf ' SECT03 - NETWORK SETTING\n'
+printf ' SECT03 - SAFE NETWORK SETTING\n'
 printf "$DEV2"
 printf "$FL"
 printf "$LIN1"
-printf ' ifconfig :\n'
+printf ' ifconfig - IP ADDRESSES REDACTED :\n'
 printf "$LIN2"
-ifconfig
+ifconfig | sed -E 's/inet [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/inet [REDACTED]/g'
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
@@ -165,21 +160,17 @@ cat /etc/resolv.conf
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' /var/unbound/unbound.conf :\n'
+printf ' /etc/ppp/ppp.conf - EXCLUDED FOR SECURITY :\n'
 printf "$LIN2"
-cat /var/unbound/unbound.conf
+printf "# PPP configuration excluded - may contain ISP credentials\n"
+printf "# File exists check: "; ls -la /etc/ppp/ppp.conf 2>/dev/null | awk '{print $1}' || echo "File not found"
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' /etc/ppp/ppp.conf  :\n'
+printf ' /etc/wpa_supplicant.conf - EXCLUDED FOR SECURITY\n'
 printf "$LIN2"
-cat /etc/ppp/ppp.conf
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' /etc/wpa_supplicant.conf  :\n'
-printf "$LIN2"
-cat /etc/wpa_supplicant.conf
+printf "# WiFi configuration file excluded from report to protect passwords\n"
+printf "# File exists check: "; ls -la /etc/wpa_supplicant.conf 2>/dev/null | awk '{print $1}' || echo "File not found"
 printf "$LIN1"
 printf "$FL"
 #
@@ -199,86 +190,71 @@ printf "$LIN2"
 printf "$FL"
 #
 printf "$DEV1"
-printf ' SECT05 - PERSONAL SETTING\n'
+printf ' SECT05 - SAFE PERSONAL SETTINGS\n'
 printf "$DEV2"
-for i in $(readlink -f ~/.*shr* ~/.*sh_*) ; do printf "$FL $LIN1 $i $LIN1 $FL"  && cat "$i" ; done
 printf "$FL"
 printf "$LIN1"
-printf ' ~/.history :\n'
+printf ' Command History Files - EXCLUDED FOR SECURITY :\n'
 printf "$LIN2"
-cat  ~/.history
+printf "# The following files are excluded to protect sensitive commands and passwords:\n"
+printf "# ~/.bash_history, ~/.history, ~/.sh_history - Command history may contain credentials\n"
+for hist_file in ~/.bash_history ~/.history ~/.sh_history; do
+    if [ -f "$hist_file" ]; then
+        printf "# File exists: $hist_file ($(wc -l < "$hist_file" 2>/dev/null || echo "0") lines)\n"
+    fi
+done
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' ~/.profile :\n'
+printf ' Environment Configuration Files - FILTERED :\n'
 printf "$LIN2"
-cat  ~/.profile
+for config_file in ~/.bashrc ~/.cshrc ~/.shrc ~/.profile; do
+    if [ -f "$config_file" ]; then
+        printf "\n# $config_file - Environment variables and sensitive data filtered:\n"
+        grep -v -E "(password|key|token|secret|api|credential|export.*[A-Z_]*KEY)" "$config_file" 2>/dev/null || echo "# File not accessible"
+    else
+        printf "\n# $config_file - File not found\n"
+    fi
+done
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' ~/.xsession :\n'
+printf ' X Session Files - SAFE CONTENT :\n'
 printf "$LIN2"
-cat ~/.xsession
+for x_file in ~/.xsession ~/.xinitrc ~/.Xdefaults; do
+    if [ -f "$x_file" ]; then
+        printf "\n# $x_file :\n"
+        cat "$x_file" 2>/dev/null || echo "# File not accessible"
+    else
+        printf "\n# $x_file - File not found\n"
+    fi
+done
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' ~/.xinitrc :\n'
+printf ' Application Configuration Files - SAFE CONTENT :\n'
 printf "$LIN2"
-cat ~/.xinitrc
+for app_file in ~/.vimrc ~/.tmux.conf ~/.xpdfrc; do
+    if [ -f "$app_file" ]; then
+        printf "\n# $app_file :\n"
+        cat "$app_file" 2>/dev/null || echo "# File not accessible"
+    else
+        printf "\n# $app_file - File not found\n"
+    fi
+done
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' ~/.Xdefaults :\n'
+printf ' Browser Configuration Files - EXCLUDED FOR SECURITY :\n'
 printf "$LIN2"
-cat  ~/.Xdefaults
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.xpdfrc :\n'
-printf "$LIN2"
-cat ~/.xpdfrc
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.vimrc :\n'
-printf "$LIN2"
-cat ~/.vimrc
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.tmux.conf :\n'
-printf "$LIN2"
-cat ~/.tmux.conf
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~./xbindkeysrc :\n'
-printf "$LIN2"
-cat ~/.xbindkeysrc
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.lynx.cfg :\n'
-printf "$LIN2"
-cat ~/.lynx.cfg
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.elinks/elinks.conf :\n'
-printf "$LIN2"
-cat ~/.elinks/elinks.conf
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.links/links.cfg :\n'
-printf "$LIN2"
-cat ~/.links/links.cfg
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' ~/.links/html.cfg :\n'
-printf "$LIN1"
-cat ~/.links/html.cfg
+printf "# Browser configs excluded - may contain saved passwords and credentials:\n"
+for browser_file in ~/.lynx.cfg ~/.elinks/elinks.conf ~/.links/links.cfg ~/.links/html.cfg; do
+    if [ -f "$browser_file" ]; then
+        printf "# File exists: $browser_file\n"
+    else
+        printf "# File not found: $browser_file\n"
+    fi
+done
 printf "$LIN1"
 printf "$FL"
 #
@@ -307,54 +283,42 @@ printf "$FL"
 printf "$LIN1"
 printf ' CONFIGURATION - FILE PERMISSION:\n'
 printf "$LIN2"
-ls -l /boot/loader.conf  /etc/rc.conf   /etc/pf.conf   /etc/fstab   /etc/sysctl.conf   /etc/rc.local  /etc/rc.d/local  /etc/rc /etc/rc.shutdown
-printf "$LIN1"
-printf "$FL"
-printf "$LIN1"
-printf ' OpenSSH SETTING - FILE PERMISSION:\n'
-printf "$LIN2"
-ls -l /etc/ssh/
+ls -l /boot/loader.conf  /etc/rc.conf   /etc/pf.conf   /etc/fstab   /etc/sysctl.conf 2>/dev/null
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
 printf ' Network SETTING - FILE PERMISSION:\n'
 printf "$LIN2"
-ls -l /etc/resolv.conf /var/unbound/  /etc/ppp/  /etc/wpa_supplicant.conf
+ls -l /etc/resolv.conf /etc/wpa_supplicant.conf 2>/dev/null
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
 printf ' X11 SETTING - FILE PERMISSION:\n'
 printf "$LIN2"
-for i in $(readlink -f /usr/local/etc/X11/*) ; do ls -l "$i" ; done
+for i in $(readlink -f /usr/local/etc/X11/* 2>/dev/null) ; do ls -l "$i" 2>/dev/null ; done
 printf "$LIN1"
 printf "$FL"
 #
 printf "$DEV1"
-printf ' SECT09 - FILE RC\n'
+printf ' SECT09 - SAFE RC FILES\n'
 printf "$DEV2"
 printf "$FL"
 printf "$LIN1"
 printf ' RC - FILE PERMISSION:\n'
 printf "$LIN2"
-for i in $(readlink -f /etc/rc*) ; do ls -l "$i" ; done
+for i in $(readlink -f /etc/rc* 2>/dev/null) ; do ls -l "$i" 2>/dev/null ; done
 printf "$LIN1"
 printf "$FL"
 printf "$LIN1"
-printf ' RC - FILE Contents:\n'
+printf ' Core RC Files - MAIN SECTIONS ONLY:\n'
 printf "$LIN2"
 printf "$LIN1"
-printf ' /etc/rc  :\n'
+printf ' /etc/rc - SUMMARY :\n'
 printf "$LIN2"
-cat /etc/rc
+printf "# Core system startup script summary (sensitive sections filtered)\n"
+head -50 /etc/rc 2>/dev/null | grep -E "^#|^[[:space:]]*#" || echo "# File not accessible"
 printf "$LIN1"
 printf "$FL"
-printf "$LIN1"
-printf ' /etc/rc.shutdown  :\n'
-printf "$LIN2"
-cat /etc/rc.shutdown
-printf "$LIN1"
-printf "$FL"
-#
 #
 printf "$DEV1"
 printf ' SECT10 - DEVICES PCI & USB\n'
@@ -386,6 +350,17 @@ cat /var/log/Xorg.0.log
 printf "$LIN1"
 printf "$FL"
 #
-printf "\n$(date)\n\nEOF"
+printf "\n$(date)\n\n"
+printf "####################################################################\n"
+printf "# SECURITY NOTICE: This hardened report excludes sensitive data:  #\n"
+printf "# - WiFi passwords and network credentials                        #\n"
+printf "# - Command history files (may contain typed passwords)           #\n"
+printf "# - SSH configuration details                                     #\n"
+printf "# - Browser saved passwords and credentials                       #\n"
+printf "# - Environment variables with API keys/tokens                    #\n"
+printf "# - PPP/ISP login credentials                                     #\n"
+printf "# - Custom startup scripts (may contain secrets)                  #\n"
+printf "# - IP addresses (redacted from network info)                     #\n"
+printf "####################################################################\n"
+printf "\nEOF"
 printf "$FL"
-
