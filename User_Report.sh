@@ -1,5 +1,5 @@
 #!/bin/sh
-## /bin/sh User_Report_Secure.sh  > Report_$(hostname)_$(date +%F) && /bin/sh gzip -fk Report_$(hostname)_$(date +%F)
+## /bin/sh User_Report.sh  > Report_$(hostname)_$(date +%F) && /bin/sh gzip -fk Report_$(hostname)_$(date +%F)
 ## for /usr/local/bin/fish default shell use the line below
 ## /bin/sh User_Report_Secure.sh  > Report_(hostname)_(date +%F) && gzip -fk Report_(hostname)_(date +%F)
 ## original idea from   https://revadig.blogspot.com/2019/09/freebsd-workstation-user-report.html 
